@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolsa Común · Prototipo clicable</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primario:#0F6E6E;--secundario:#F4A261;--fondo:#FBF7F2;--superficie:#FFFFFF;--texto:#1B1B1B;--borde:#8A8175;--decorativo:#D9D2C5;--exito:#2E7D32;--alerta:#B45309;--error:#B3261E;--sombra:0 4px 12px rgba(27,27,27,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE8DD;font-family:Inter,system-ui,sans-serif;font-size:16px;color:var(--texto);line-height:1.5}
+.app{max-width:420px;min-height:100vh;margin:0 auto;background:var(--fondo);position:relative;padding-bottom:96px}
+.banner{background:var(--superficie);border-bottom:1px solid var(--decorativo);padding:8px 16px;font-size:14px;color:var(--alerta);font-weight:600}
+.screen{display:none;padding:16px}
+.screen.active{display:block}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:32px;line-height:1.2;margin:8px 0 16px}
+h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;margin:16px 0 8px}
+h3{font-size:20px;font-weight:600;margin:8px 0}
+p{margin:8px 0}
+.muted{color:#4A4540;font-size:16px}
+.card{background:var(--superficie);border-radius:16px;box-shadow:var(--sombra);padding:16px;margin:16px 0}
+.btn{display:block;width:100%;min-height:44px;padding:12px 16px;border-radius:12px;border:2px solid var(--primario);background:var(--primario);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;margin:8px 0;text-align:center}
+.btn.sec{background:transparent;color:var(--primario)}
+.btn.sec2{background:var(--superficie);color:var(--texto);border-color:var(--borde)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,.tab:focus-visible{outline:3px solid var(--secundario);outline-offset:2px}
+.btn.inline{display:inline-block;width:auto;padding:8px 16px;margin:4px 0}
+label{display:block;font-weight:600;margin-top:12px}
+input[type=text],input[type=tel],input[type=number],input[type=email],input[type=password]{width:100%;min-height:48px;padding:12px;border:1px solid var(--borde);border-radius:12px;background:#fff;font:16px Inter,sans-serif;color:var(--texto);margin-top:4px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:16px}
+.check input{width:24px;height:24px;margin-top:2px;flex:none}
+.err{color:var(--error);font-weight:600;display:flex;gap:6px;align-items:flex-start;margin:8px 0}
+.ok{color:var(--exito);font-weight:600;margin:8px 0}
+.warn{color:var(--alerta);font-weight:600;margin:8px 0}
+.saldo{font-family:Fraunces,Georgia,serif;font-size:32px;font-weight:600;margin:0}
+.bar{height:12px;background:var(--decorativo);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar > span{display:block;height:100%;background:var(--secundario);width:0;transition:width .3s ease-out}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--decorativo);min-height:56px}
+.row:last-child{border-bottom:0}
+.chip{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--decorativo);font-size:14px;margin:4px 4px 4px 0}
+.precio{font-family:Fraunces,Georgia,serif;font-size:32px;font-weight:600;color:var(--primario);margin:8px 0}
+.ilustra{width:100%;height:auto;border-radius:16px;margin:8px 0}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:64px;background:var(--superficie);border-top:1px solid var(--decorativo);display:none;justify-content:space-around;align-items:center;z-index:5}
+.tabbar.on{display:flex}
+.tab{flex:1;min-height:44px;background:none;border:0;font:600 16px Inter,sans-serif;color:#4A4540;cursor:pointer;padding:0}
+.tab[aria-current=page]{color:var(--primario);border-top:3px solid var(--primario)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:var(--texto);color:#fff;padding:12px 16px;border-radius:12px;max-width:380px;width:calc(100% - 32px);display:none;z-index:9;font-weight:600}
+#toast.on{display:block;animation:sube .25s ease-out}
+@keyframes sube{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+dialog{border:0;border-radius:16px;padding:24px;max-width:360px;width:calc(100% - 32px);box-shadow:var(--sombra);color:var(--texto)}
+dialog::backdrop{background:rgba(27,27,27,.45)}
+details{margin-top:16px}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.evt{font-size:14px;margin:4px 0;color:#4A4540}
+.logro{text-align:center;padding:24px 8px}
+.logro .icono{font-size:64px;line-height:1}
+@keyframes celebra{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.logro .icono{animation:celebra .8s ease-out}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner">Prototipo para aprender · sin cobros reales · datos ficticios · nombre provisional</div>
+
+  <!-- P01 Bienvenida -->
+  <section class="screen active" id="p01" aria-labelledby="t01">
+    <svg class="ilustra" viewBox="0 0 360 200" role="img" aria-label="Ilustración de una mesa familiar con frutas, una libreta y un celular"><rect width="360" height="200" rx="16" fill="#F3E3CF"/><rect x="60" y="120" width="240" height="18" rx="6" fill="#B98B5E"/><rect x="80" y="138" width="10" height="40" fill="#8F6A45"/><rect x="270" y="138" width="10" height="40" fill="#8F6A45"/><circle cx="130" cy="100" r="16" fill="#F4A261"/><circle cx="150" cy="96" r="12" fill="#0F6E6E"/><rect x="200" y="78" width="36" height="42" rx="6" fill="#0F6E6E"/><rect x="250" y="84" width="22" height="30" rx="4" fill="#fff" stroke="#8A8175"/></svg>
+    <h1 id="t01">Juntos, sin contar cuentas</h1>
+    <p class="muted">Aporten, vean sus metas y paguen gastos comunes desde un solo lugar.</p>
+    <button class="btn" data-go="p02">Crear mi cuenta</button>
+    <button class="btn sec" data-go="p03">Ya tengo cuenta</button>
+  </section>
+
+  <!-- P02 Registro -->
+  <section class="screen" id="p02" aria-labelledby="t02">
+    <h1 id="t02">Crea tu cuenta</h1>
+    <form id="formRegistro" novalidate>
+      <label for="nombre">Nombre</label><input type="text" id="nombre" autocomplete="given-name" value="Laura">
+      <label for="cel">Celular</label><input type="tel" id="cel" autocomplete="tel" placeholder="3001234567" inputmode="numeric">
+      <label for="correo">Correo</label><input type="email" id="correo" autocomplete="email" placeholder="tu@correo.com">
+      <label for="clave">Contraseña</label><input type="password" id="clave" autocomplete="new-password">
+      <div class="check"><input type="checkbox" id="consent"><label for="consent" style="font-weight:400;margin:0">Acepto el tratamiento de mis datos personales (Ley 1581 de 2012).</label></div>
+      <div id="errRegistro" class="err" role="alert" hidden></div>
+      <button class="btn" type="submit">Continuar</button>
+    </form>
+  </section>
+
+  <!-- P03 Ingreso -->
+  <section class="screen" id="p03" aria-labelledby="t03">
+    <h1 id="t03">Entrar</h1>
+    <form id="formIngreso" novalidate>
+      <label for="celIngreso">Celular</label><input type="tel" id="celIngreso" inputmode="numeric" placeholder="3001234567">
+      <button class="btn sec2" type="button" id="btnEnviarCodigo">Enviar código</button>
+      <label for="codigo">Código de seis dígitos</label><input type="text" id="codigo" inputmode="numeric" maxlength="6" placeholder="123456">
+      <div id="errIngreso" class="err" role="alert" hidden></div>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- P04 Verificación -->
+  <section class="screen" id="p04" aria-labelledby="t04">
+    <h1 id="t04">Verifica tu identidad</h1>
+    <p class="muted">Sube tu documento y una selfie. Solo lo usamos para verificarte. En este prototipo no se envía nada.</p>
+    <div class="card">
+      <h3>Documento</h3>
+      <p id="estDoc" class="muted">Pendiente</p>
+      <button class="btn sec" type="button" id="btnDoc">Simular subir documento</button>
+    </div>
+    <div class="card">
+      <h3>Selfie</h3>
+      <p id="estSelfie" class="muted">Pendiente</p>
+      <button class="btn sec" type="button" id="btnSelfie">Simular selfie</button>
+    </div>
+    <div id="errVerif" class="err" role="alert" hidden></div>
+    <button class="btn" type="button" id="btnVerificar">Enviar</button>
+  </section>
+
+  <!-- P05 Inicio -->
+  <section class="screen" id="p05" aria-labelledby="t05">
+    <h1 id="t05">Inicio</h1>
+    <div class="card">
+      <p class="muted">Saldo común</p>
+      <p class="saldo" id="saldo">$1.200.000</p>
+      <p class="muted" id="metaResumen"></p>
+      <div class="bar" role="progressbar" aria-label="Avance de la meta" aria-valuemin="0" aria-valuemax="100" id="barraInicio"><span id="barraInicioFill"></span></div>
+      <p id="pctInicio" class="muted"></p>
+    </div>
+    <button class="btn" data-go="p08">Pagar gasto</button>
+    <button class="btn sec" type="button" id="btnAportar">Aportar $100.000</button>
+    <button class="btn sec" data-go="p06">Ver meta</button>
+    <h2>Últimos movimientos</h2>
+    <div class="card" id="listaMovs"></div>
+  </section>
+
+  <!-- P06 Metas -->
+  <section class="screen" id="p06" aria-labelledby="t06">
+    <h1 id="t06">Tu meta</h1>
+    <div class="card">
+      <h3 id="nombreMeta">Viaje a Cartagena</h3>
+      <p class="muted" id="montoMeta"></p>
+      <div class="bar" role="progressbar" aria-label="Avance de la meta" aria-valuemin="0" aria-valuemax="100" id="barraMeta"><span id="barraMetaFill"></span></div>
+      <p id="pctMeta" class="muted"></p>
+    </div>
+    <button class="btn" data-go="p07">Invitar integrante</button>
+    <button class="btn sec" data-go="p11" id="btnVerLogro">Ver logro</button>
+    <h2>Crear otra meta</h2>
+    <form id="formMeta" novalidate>
+      <label for="mNombre">Nombre</label><input type="text" id="mNombre" placeholder="Viaje a Cartagena">
+      <label for="mMonto">Monto en COP</label><input type="number" id="mMonto" inputmode="numeric" placeholder="3000000">
+      <label for="mFecha">Fecha objetivo</label><input type="text" id="mFecha" placeholder="Diciembre de 2027">
+      <div id="errMeta" class="err" role="alert" hidden></div>
+      <button class="btn" type="submit">Guardar meta</button>
+    </form>
+  </section>
+
+  <!-- P07 Invitar -->
+  <section class="screen" id="p07" aria-labelledby="t07">
+    <h1 id="t07">Invita a quien comparte los gastos</h1>
+    <form id="formInvitar" novalidate>
+      <label for="iNombre">Nombre</label><input type="text" id="iNombre" placeholder="Andrés">
+      <label for="iCel">Celular</label><input type="tel" id="iCel" inputmode="numeric" placeholder="3009876543">
+      <div id="errInvitar" class="err" role="alert" hidden></div>
+      <button class="btn" type="submit">Enviar invitación</button>
+    </form>
+    <p class="muted">Simulado: no se envía ningún mensaje.</p>
+  </section>
+
+  <!-- P08 Pagos -->
+  <section class="screen" id="p08" aria-labelledby="t08">
+    <h1 id="t08">Pagos del mes</h1>
+    <div class="card" id="recordatorio">
+      <p class="warn">Mañana vence el pago del mercado.</p>
+    </div>
+    <p class="muted"><strong>Cada movimiento cuesta $1.500.</strong> Sin cuota mensual.</p>
+    <div class="card" id="listaPagos"></div>
+    <div id="errPago" class="err" role="alert" hidden></div>
+    <button class="btn sec" type="button" id="btnPSE">Pagar recibo por PSE (simulado)</button>
+    <form id="formPago" novalidate>
+      <label for="pConcepto">Nuevo pago programado</label><input type="text" id="pConcepto" placeholder="Servicios públicos">
+      <label for="pMonto">Monto en COP</label><input type="number" id="pMonto" inputmode="numeric" placeholder="120000">
+      <button class="btn sec2" type="submit">Programar pago</button>
+    </form>
+  </section>
+
+  <!-- P09 Planes -->
+  <section class="screen" id="p09" aria-labelledby="t09">
+    <h1 id="t09">Un plan simple</h1>
+    <div class="card">
+      <p class="precio">$1.500 por movimiento</p>
+      <p>Sin cuota mensual. Pagas solo cuando la cuenta se usa.</p>
+      <ul>
+        <li>Aportes automáticos según la capacidad de cada integrante.</li>
+        <li>Pagos programados con recordatorio.</li>
+        <li>Progreso de la meta y resumen de movimientos.</li>
+      </ul>
+    </div>
+    <button class="btn" type="button" id="btnLoQuiero">Lo quiero</button>
+    <p class="muted"><strong>Prototipo para aprender: no se hace ningún cobro.</strong></p>
+  </section>
+
+  <!-- P10 Perfil -->
+  <section class="screen" id="p10" aria-labelledby="t10">
+    <h1 id="t10">Perfil</h1>
+    <div class="card">
+      <p><strong id="pNombre">Laura</strong> · administradora</p>
+      <h3>Integrantes</h3>
+      <div id="listaInt"></div>
+      <div class="row"><span>Notificaciones de pagos</span><input type="checkbox" checked aria-label="Activar notificaciones de pagos" style="width:24px;height:24px"></div>
+    </div>
+    <button class="btn sec" data-go="p09">Planes y precio</button>
+    <button class="btn sec2" data-go="p01" id="btnSalir">Cerrar sesión</button>
+    <details>
+      <summary>Eventos de la prueba (para el equipo)</summary>
+      <div id="listaEventos" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <!-- P11 Logro -->
+  <section class="screen" id="p11" aria-labelledby="t11">
+    <div class="logro card">
+      <div class="icono" aria-hidden="true">🎉</div>
+      <h1 id="t11">¡Llegaron al 50 %!</h1>
+      <p id="textoLogro">Ahorraron $1.500.000 para Cartagena entre los dos.</p>
+      <button class="btn" type="button" id="btnCompartir">Compartir logro</button>
+      <p class="muted" id="msgCompartir" aria-live="polite"></p>
+    </div>
+    <button class="btn sec" data-go="p06">Volver a la meta</button>
+  </section>
+
+  <nav class="tabbar" id="tabbar" aria-label="Navegación principal">
+    <button class="tab" data-tab="p05">Inicio</button>
+    <button class="tab" data-tab="p06">Metas</button>
+    <button class="tab" data-tab="p08">Pagos</button>
+    <button class="tab" data-tab="p10">Perfil</button>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="dlg" aria-labelledby="dlgT">
+    <h2 id="dlgT">Esta es una prueba</h2>
+    <p>No se cobra nada. ¿Te gustaría que te avisemos cuando la cuenta esté lista?</p>
+    <button class="btn" type="button" id="dlgOk">Entendido</button>
+  </dialog>
+</div>
+
+<script>
+// Estado solo en memoria: no se guarda en el navegador ni se envía a ningún lado.
+const S = {
+  saldo: 1200000,
+  ahorrado: 1500000,
+  meta: { nombre: 'Viaje a Cartagena', monto: 3000000, fecha: 'Diciembre de 2027' },
+  pagos: [
+    { id: 1, concepto: 'Mercado', monto: 350000, freq: 'cada 15 días' },
+    { id: 2, concepto: 'Mesada', monto: 200000, freq: 'día 1 de cada mes' }
+  ],
+  movs: [
+    { t: 'Aporte de Laura', m: 300000 },
+    { t: 'Mercado del mes', m: -350000 }
+  ],
+  integrantes: ['Laura (administradora)', 'Andrés [SUPUESTO]'],
+  docOK: false, selfieOK: false, logueado: false, eventos: []
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.abs(n).toLocaleString('es-CO');
+const hora = () => new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+function evento(nombre) {
+  S.eventos.push({ nombre, hora: hora() });
+  renderEventos();
+}
+function renderEventos() {
+  const l = $('listaEventos');
+  l.innerHTML = S.eventos.length
+    ? S.eventos.map(e => `<p class="evt">${e.hora} · ${e.nombre}</p>`).join('')
+    : '<p class="evt">Aún no hay eventos.</p>';
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('on'), 4000);
+}
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  const tabs = ['p05', 'p06', 'p08', 'p10'];
+  const esTab = tabs.includes(id);
+  $('tabbar').classList.toggle('on', S.logueado && (esTab || id === 'p07' || id === 'p09' || id === 'p11'));
+  document.querySelectorAll('.tab').forEach(b => {
+    if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+  const h = document.querySelector('#' + id + ' h1');
+  if (h) h.setAttribute('tabindex', '-1'), h.focus({ preventScroll: true });
+  if (id === 'p05') renderInicio();
+  if (id === 'p06') renderMeta();
+  if (id === 'p08') renderPagos();
+  if (id === 'p10') renderPerfil();
+  if (id === 'p11') renderLogro();
+}
+function login() {
+  S.logueado = true;
+  go('p05');
+}
+
+// Delegación de navegación
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { go(g.dataset.go); return; }
+  const t = e.target.closest('[data-tab]');
+  if (t) go(t.dataset.tab);
+});
+
+// P02 Registro
+$('formRegistro').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('errRegistro');
+  const cel = $('cel').value.replace(/\D/g, '');
+  let msg = '';
+  if (cel.length !== 10) msg = 'El celular debe tener 10 dígitos.';
+  else if (!$('consent').checked) msg = 'Marca la casilla de consentimiento para continuar.';
+  if (msg) { err.textContent = msg; err.hidden = false; return; }
+  err.hidden = true;
+  evento('cuenta_creada');
+  go('p04');
+});
+
+// P03 Ingreso
+$('btnEnviarCodigo').addEventListener('click', () => toast('Simulado: te enviamos un código por SMS.'));
+$('formIngreso').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('errIngreso');
+  if (!/^\d{6}$/.test($('codigo').value.trim())) {
+    err.textContent = 'El código debe tener seis dígitos.'; err.hidden = false; return;
+  }
+  err.hidden = true;
+  login();
+});
+
+// P04 Verificación (simulada)
+$('btnDoc').addEventListener('click', () => { S.docOK = true; $('estDoc').textContent = 'Documento cargado (simulado)'; $('estDoc').className = 'ok'; });
+$('btnSelfie').addEventListener('click', () => { S.selfieOK = true; $('estSelfie').textContent = 'Selfie tomada (simulada)'; $('estSelfie').className = 'ok'; });
+$('btnVerificar').addEventListener('click', () => {
+  const err = $('errVerif');
+  if (!S.docOK || !S.selfieOK) {
+    err.textContent = 'Falta el documento o la selfie. Intenta de nuevo.'; err.hidden = false; return;
+  }
+  err.hidden = true;
+  evento('verificacion_ok');
+  login();
+});
+
+// P05 Inicio
+function renderInicio() {
+  $('saldo').textContent = fmt(S.saldo);
+  const pct = Math.round(S.ahorrado / S.meta.monto * 100);
+  $('metaResumen').textContent = `Meta: ${S.meta.nombre} · ${fmt(S.meta.monto)}`;
+  $('barraInicioFill').style.width = pct + '%';
+  $('barraInicio').setAttribute('aria-valuenow', pct);
+  $('pctInicio').textContent = `${pct} % de la meta · faltan ${fmt(S.meta.monto - S.ahorrado)}`;
+  $('listaMovs').innerHTML = S.movs.map(m =>
+    `<div class="row"><span>${m.t}</span><span>${m.m < 0 ? '−' : '+'}${fmt(m.m)}</span></div>`).join('');
+}
+$('btnAportar').addEventListener('click', () => {
+  S.ahorrado += 100000; S.saldo += 100000;
+  S.movs.unshift({ t: 'Aporte de Laura', m: 100000 });
+  evento('aporte_realizado');
+  toast('Aporte registrado. ¡Vamos bien!');
+  renderInicio();
+});
+
+// P06 Metas
+function renderMeta() {
+  $('nombreMeta').textContent = S.meta.nombre;
+  $('montoMeta').textContent = `Meta: ${fmt(S.meta.monto)} · ${S.meta.fecha}`;
+  const pct = Math.round(S.ahorrado / S.meta.monto * 100);
+  $('barraMetaFill').style.width = pct + '%';
+  $('barraMeta').setAttribute('aria-valuenow', pct);
+  $('pctMeta').textContent = `${pct} % · ahorrado ${fmt(S.ahorrado)}`;
+}
+$('formMeta').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('errMeta');
+  const monto = Number($('mMonto').value);
+  if (!$('mNombre').value.trim()) { err.textContent = 'Escribe un nombre para la meta.'; err.hidden = false; return; }
+  if (monto <= 100000) { err.textContent = 'El monto debe ser mayor a $100.000.'; err.hidden = false; return; }
+  err.hidden = true;
+  S.meta = { nombre: $('mNombre').value.trim(), monto, fecha: $('mFecha').value.trim() || 'Sin fecha' };
+  S.ahorrado = 0;
+  evento('meta_creada');
+  toast('Meta creada. ¡Vamos bien!');
+  renderMeta();
+});
+
+// P07 Invitar
+$('formInvitar').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('errInvitar');
+  const cel = $('iCel').value.replace(/\D/g, '');
+  if (cel.length !== 10) { err.textContent = 'El celular debe tener 10 dígitos.'; err.hidden = false; return; }
+  if (S.integrantes.length >= 3) { err.textContent = 'Ese celular ya está en la cuenta.'; err.hidden = false; return; }
+  err.hidden = true;
+  const nombre = $('iNombre').value.trim() || 'Nuevo integrante';
+  S.integrantes.push(nombre);
+  evento('invitacion_enviada');
+  toast(`Enviamos la invitación a ${nombre}.`);
+  $('formInvitar').reset();
+  go('p06');
+});
+
+// P08 Pagos
+function renderPagos() {
+  $('listaPagos').innerHTML = S.pagos.map(p =>
+    `<div class="row"><div><strong>${p.concepto}</strong><br><span class="muted">${p.freq} · ${fmt(p.monto)}</span></div><button class="btn inline" type="button" data-pagar="${p.id}" aria-label="Pagar ${p.concepto} de ${fmt(p.monto)}">Pagar</button></div>`
+  ).join('') || '<p class="muted">No tienes pagos programados. Agrega el primero.</p>';
+}
+function pagar(monto, concepto) {
+  const err = $('errPago');
+  if (monto > S.saldo) {
+    err.textContent = 'Tu saldo no alcanza para este pago.';
+    err.hidden = false;
+    evento('pago_fallido_saldo');
+    return false;
+  }
+  err.hidden = true;
+  S.saldo -= monto;
+  S.movs.unshift({ t: concepto, m: -monto });
+  evento('pago_realizado');
+  toast('Pago hecho. Ya quedó registrado en la cuenta.');
+  renderPagos();
+  return true;
+}
+$('listaPagos').addEventListener('click', e => {
+  const b = e.target.closest('[data-pagar]');
+  if (!b) return;
+  const p = S.pagos.find(x => String(x.id) === b.dataset.pagar);
+  if (p) pagar(p.monto, p.concepto);
+});
+$('btnPSE').addEventListener('click', () => {
+  pagar(120000, 'Recibo por PSE (simulado)');
+});
+$('formPago').addEventListener('submit', e => {
+  e.preventDefault();
+  const concepto = $('pConcepto').value.trim();
+  const monto = Number($('pMonto').value);
+  if (!concepto || monto <= 0) { $('errPago').textContent = 'Escribe el concepto y un monto mayor a cero.'; $('errPago').hidden = false; return; }
+  S.pagos.push({ id: Date.now(), concepto, monto, freq: 'mensual' });
+  evento('pago_programado');
+  $('formPago').reset();
+  toast('Pago programado.');
+  renderPagos();
+});
+
+// P09 Planes
+$('btnLoQuiero').addEventListener('click', () => {
+  evento('lo_quiero_pulsado');
+  $('dlg').showModal();
+});
+$('dlgOk').addEventListener('click', () => $('dlg').close());
+
+// P10 Perfil
+function renderPerfil() {
+  $('listaInt').innerHTML = S.integrantes.map(n => `<p class="row" style="min-height:44px">${n}</p>`).join('');
+  renderEventos();
+}
+$('btnSalir').addEventListener('click', () => { S.logueado = false; });
+
+// P11 Logro
+function renderLogro() {
+  const pct = Math.round(S.ahorrado / S.meta.monto * 100);
+  $('t11').textContent = pct >= 50 ? '¡Llegaron al 50 %!' : 'Vamos por el 50 %';
+  $('textoLogro').textContent = `Ahorraron ${fmt(S.ahorrado)} para ${S.meta.nombre} entre los dos.`;
+  $('msgCompartir').textContent = '';
+}
+$('btnCompartir').addEventListener('click', () => {
+  evento('logro_compartido');
+  $('msgCompartir').textContent = 'Simulado: aquí se abriría la hoja de compartir del teléfono.';
+});
+
+// Arranque
+renderEventos();
+go('p01');
+</script>
+</body>
+</html>
